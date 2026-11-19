@@ -4,7 +4,7 @@ use crate::database::{
     connection::establish_connection, models::ImportedGraduate, schema::imported_graduates,
 };
 
-pub fn add_graduates(ids: Vec<String>) -> Result<usize, diesel::result::Error> {
+pub fn add(ids: Vec<String>) -> Result<usize, diesel::result::Error> {
     let conn = &mut establish_connection();
 
     let values = ids
@@ -15,4 +15,9 @@ pub fn add_graduates(ids: Vec<String>) -> Result<usize, diesel::result::Error> {
     diesel::insert_or_ignore_into(imported_graduates::table)
         .values(values)
         .execute(conn)
+}
+pub fn remove_all_imported() -> Result<usize, diesel::result::Error> {
+    let conn = &mut establish_connection();
+
+    diesel::delete(imported_graduates::table).execute(conn)
 }

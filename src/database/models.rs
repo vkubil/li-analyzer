@@ -17,9 +17,10 @@ pub struct Graduate {
     pub full_name: String,
 }
 
-#[derive(Queryable, Selectable, Insertable, AsChangeset, Debug, Clone)]
+#[derive(Queryable, Selectable, Insertable, AsChangeset, Debug, Clone, Associations)]
 #[diesel(table_name = crate::database::schema::positions)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+#[diesel(belongs_to(Graduate))]
 pub struct Position {
     pub id: i32,
     pub graduate_id: String,
@@ -31,9 +32,11 @@ pub struct Position {
     pub from_course_id: Option<i32>,
 }
 
-#[derive(Queryable, Selectable, Insertable, AsChangeset, Debug, Clone)]
+#[derive(Queryable, Selectable, Insertable, AsChangeset, Debug, Clone, Associations)]
 #[diesel(table_name = crate::database::schema::graduate_courses)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+#[diesel(belongs_to(Course))]
+#[diesel(belongs_to(Graduate))]
 pub struct GraduateCourse {
     pub id: i32,
     pub course_id: i32,
@@ -60,9 +63,10 @@ impl PartialEq for Course {
 }
 impl Eq for Course {}
 
-#[derive(Queryable, Selectable, Insertable, AsChangeset, Debug, Clone)]
+#[derive(Queryable, Selectable, Insertable, AsChangeset, Debug, Clone, Associations)]
 #[diesel(table_name = crate::database::schema::course_known_positions)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
+#[diesel(belongs_to(Course))]
 pub struct CourseKnownPosition {
     pub id: i32,
     pub course_id: i32,

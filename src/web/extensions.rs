@@ -1,4 +1,3 @@
-use log::info;
 use thirtyfour::{Cookie, WebDriver, error::WebDriverResult};
 
 pub trait WebDriverCookieExtension {
@@ -18,8 +17,6 @@ impl WebDriverCookieExtension for WebDriver {
                 let mut cookie = cookie.clone();
 
                 cookie.set_secure(true);
-
-                info!("Cookie: {:?}", cookie);
 
                 self.add_cookie(cookie).await?;
             }

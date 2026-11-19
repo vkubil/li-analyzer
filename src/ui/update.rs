@@ -7,8 +7,8 @@ use log::info;
 
 use crate::ui::{
     app::ApplicationState,
-    functions::{self, fetch::function::fetch_all_graduates, remove_imports::remove_all_imported},
-    state::{Message, ToastType},
+    functions::{self, fetch::function::fetch_all_graduates},
+    state::{Importable, Message, ToastType},
 };
 
 macro_rules! handle_sync_errors {
@@ -16,6 +16,7 @@ macro_rules! handle_sync_errors {
         match $expression {
             Ok($name) => $success,
             Err(err) => {
+                println!("Err: {:?}", err);
                 return Task::done(Message::Toast(ToastType::Error, err.to_string()));
             }
         }
@@ -30,13 +31,29 @@ macro_rules! handle_errors {
     ($name: ident: $expression: expr) => {
         |result| match result {
             Ok($name) => $expression,
-            Err(err) => Message::Toast(ToastType::Error, err.to_string()),
+            Err(err) => {
+                println!("Err(0): {:?}", err);
+                Message::Toast(ToastType::Error, err.to_string())
+            }
         }
     };
 }
 
 pub fn update<'a>(state: &'a mut ApplicationState, message: Message) -> Task<Message> {
     match message {
+        Message::Import(r#type) => {
+            info!("Importuojama");
+            match r#type {
+                Importable::Graduates => Task::perform(
+                    functions::import::graduates::files::import(),
+                    handle_errors!(value: Message::AddGraduates(value)),
+                ),
+                Importable::Courses => Task::perform(
+                    functions::import::courses::files::import(),
+                    handle_errors!(value: Message::AddCourses(value)),
+                ),
+            }
+        }
         Message::FetchData => {
             let cookies = state.cookies.clone();
             let runtime = state.runtime.clone();
@@ -51,8 +68,29 @@ pub fn update<'a>(state: &'a mut ApplicationState, message: Message) -> Task<Mes
                 handle_errors!(_value: Message::Toast(ToastType::Success, "Importuoti absolventai".to_string())),
             )
         }
-        Message::ClearImports => {
-            handle_sync_info!(remove_all_imported(); "Ištrinti importuoti absolventai");
+        Message::ClearImports(importable) => match importable {
+            Importable::Graduates => {
+                handle_sync_info!(functions::import::graduates::db::remove_all_imported(); "Ištrinti importuoti absolventai");
+            }
+            Importable::Courses => {
+                handle_sync_info!(functions::import::courses::db::remove_all(); "Ištrinti kursai");
+            }
+        },
+        Message::AddGraduates(ids) => {
+            info!("Importuoti IDs: {:?}", ids);
+            match functions::import::graduates::db::add(ids) {
+                Ok(count) => info!("Importuoti {} absolventai", count),
+                Err(err) => error!("{:?}", err),
+            };
+            Task::none()
+        }
+        Message::AddCourses(ids) => {
+            info!("Importuoti IDs: {:?}", ids);
+            match functions::import::courses::db::add(ids) {
+                Ok(count) => info!("Importuoti {} kursai", count),
+                Err(err) => error!("{:?}", err),
+            };
+            Task::none()
         }
         Message::Toast(r#type, message) => {
             match r#type {
@@ -62,21 +100,6 @@ pub fn update<'a>(state: &'a mut ApplicationState, message: Message) -> Task<Mes
                 ToastType::Success => {
                     info!("{}", message);
                 }
-            };
-            Task::none()
-        }
-        Message::Import => {
-            info!("Importuojama");
-            Task::perform(
-                functions::import::import_graduate_files(),
-                handle_errors!(value: Message::AddGraduates(value)),
-            )
-        }
-        Message::AddGraduates(ids) => {
-            info!("Importuoti IDs: {:?}", ids);
-            match functions::add_graduates::add_graduates(ids) {
-                Ok(count) => info!("Importuoti {} absolventai", count),
-                Err(err) => error!("{:?}", err),
             };
             Task::none()
         }
