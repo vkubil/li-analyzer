@@ -10,12 +10,15 @@ use thirtyfour::{
 };
 
 use crate::{
-    database::models::Graduate,
+    database::models::{Graduate, Position},
     ui::functions::fetch::{
         structure::GraduateInfo,
         util::{create_driver_for_fetch, get_graduates_to_fetch},
     },
-    web::util::url::get_profile_url,
+    web::{
+        functions::{details::get_details_page, get_profile_details_page},
+        util::url::get_profile_url,
+    },
 };
 use log::{info, warn};
 
@@ -103,9 +106,37 @@ async fn fetch_single_graduate<'a>(
         full_name: student_name.to_string(),
     };
 
+    let graduate_positions = fetch_graduate_positions(driver, graduate_id).await;
+
+    info!("Postions: {:?}", graduate_positions);
+
     Ok(GraduateInfo {
         graduate,
         courses: vec![],
         positions: vec![],
     })
+}
+
+async fn fetch_graduate_positions<'a>(
+    driver: &'a WebDriver,
+    graduate_id: &'a str,
+) -> Result<Vec<Position>, anyhow::Error> {
+    driver
+        .goto(get_profile_details_page(
+            &get_profile_url(graduate_id),
+            "experience",
+        ))
+        .await?;
+
+    let details_page = get_details_page(driver).await?;
+    let details_items = details_page.get_items().await?;
+    let positions = try_join_all(details_items.iter().map(|item| item.get_positions()))
+        .await?
+        .iter()
+        .flatten()
+        .collect::<Vec<_>>();
+
+    info!("Pozicijos: {:?}", positions);
+
+    Ok(vec![])
 }
