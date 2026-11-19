@@ -1,6 +1,6 @@
 use diesel::{ExpressionMethods, JoinOnDsl, QueryDsl, RunQueryDsl};
 use iced::alignment::{Horizontal, Vertical};
-use iced::widget::{button, column, row, scrollable, stack, table, text};
+use iced::widget::{button, column, row, scrollable, table, text};
 use iced::{Element, Length};
 use iced_aw::badge;
 use multimap::MultiMap;
@@ -21,7 +21,7 @@ fn pos_view<'a>(value: (Course, Vec<CourseKnownPosition>)) -> Element<'a, Messag
         .map(|pos| badge(text(pos.name.clone())).into())
         .collect::<Vec<_>>();
 
-    stack(position_badges).into()
+    column(position_badges).spacing(2).into()
 }
 
 const ESTIMATED_COURSE_COUNT: usize = 32;
