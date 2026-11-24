@@ -1,11 +1,12 @@
+use const_format::concatcp;
 use futures::future::try_join_all;
 use thirtyfour::{
     By, WebDriver, WebElement, error::WebDriverError, extensions::query::ElementQueryable,
 };
 
-use crate::{config::CONFIG, database::models::Course};
+use crate::{config::CONFIG, database::models::Course, web::URL};
 
-const BASE_URL: &str = "https://linkedin.com/school/";
+pub const SCHOOL_URL: &str = concatcp!(URL, "/school/");
 
 pub enum CourseError {
     WebDriverError(WebDriverError),
@@ -38,7 +39,7 @@ pub async fn get_education_courses(
     let course_headlines = &driver
         .query(By::Css(format!(
             "a[href=\"{}{}\"] > div p:nth-of-type(2)",
-            BASE_URL, &CONFIG.fetch.university_id
+            SCHOOL_URL, &CONFIG.fetch.university_id
         )))
         .desc("Absolvento universiteto kursas")
         .any()

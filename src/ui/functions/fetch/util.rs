@@ -9,7 +9,7 @@ use thirtyfour::{
 
 use crate::{
     database::{connection::establish_connection, schema::imported_graduates},
-    web::{create::create_web_driver, extensions::WebDriverCookieExtension},
+    web::{URL, create::create_web_driver, extensions::WebDriverCookieExtension},
 };
 
 pub async fn create_driver_for_fetch(cookies: &Arc<Vec<Cookie>>) -> WebDriverResult<WebDriver> {
@@ -22,7 +22,7 @@ pub async fn create_driver_for_fetch(cookies: &Arc<Vec<Cookie>>) -> WebDriverRes
         ))
     })?;
 
-    driver.goto("https://linkedin.com").await?;
+    driver.goto(URL).await?;
     driver.add_all_cookies(cookies.iter()).await?;
 
     info!("Sukurtas web driver");

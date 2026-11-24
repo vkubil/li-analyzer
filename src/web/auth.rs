@@ -9,13 +9,16 @@ use thirtyfour::{
     extensions::query::ElementQueryable,
 };
 
-use crate::{config::ConfigCredentials, web::util::elements::wait_until_element_gone};
+use crate::{
+    config::ConfigCredentials,
+    web::{URL, util::elements::wait_until_element_gone},
+};
 
 const EMAIL_INPUT: &str = "input[type=\"email\"]";
 const PASSWORD_INPUT: &str = "input[type=\"password\"]";
 const SIGN_IN_BUTTON: &str = "button[type=\"button\"]";
 const LOGIN_PAGE_ROUTE: &str = "/login/";
-const LOGIN_PAGE: &'static str = concatcp!("https://linkedin.com", LOGIN_PAGE_ROUTE);
+const LOGIN_PAGE: &'static str = concatcp!(URL, LOGIN_PAGE_ROUTE);
 const SIGN_IN_BUTTON_TEXT: &str = "Sign in";
 
 const CHECKPOINT_URL: &str = "/checkpoint/challenge";

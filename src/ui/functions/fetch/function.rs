@@ -130,11 +130,8 @@ async fn fetch_graduate_positions<'a>(
 
     let details_page = get_details_page(driver).await?;
     let details_items = details_page.get_items().await?;
-    let positions = try_join_all(details_items.iter().map(|item| item.get_positions()))
-        .await?
-        .iter()
-        .flatten()
-        .collect::<Vec<_>>();
+    let positions = details_items.iter().map(|item| item.get_positions());
+    let positions = try_join_all(positions).await?;
 
     info!("Pozicijos: {:?}", positions);
 
