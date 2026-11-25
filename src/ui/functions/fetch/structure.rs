@@ -1,6 +1,4 @@
-use iced::widget::text_editor::Position;
-
-use crate::database::models::{Graduate, GraduateCourse};
+use crate::database::models::{Graduate, GraduateCourse, Position};
 
 #[derive(Clone, Debug)]
 pub struct GraduateInfo {

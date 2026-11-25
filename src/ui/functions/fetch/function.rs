@@ -1,22 +1,28 @@
 use std::{iter, sync::Arc};
 
+use chrono::Datelike;
+use diesel::{Connection, RunQueryDsl};
 use futures::{
     future::{join_all, try_join_all},
     lock::Mutex,
 };
-use thirtyfour::{
-    Cookie, WebDriver,
-    error::{WebDriverError, WebDriverResult},
-};
+use thirtyfour::{Cookie, WebDriver, error::WebDriverResult};
 
 use crate::{
-    database::models::{Graduate, Position},
+    database::{
+        connection::establish_connection,
+        models::{Graduate, Position},
+        schema::{graduates, positions},
+    },
     ui::functions::fetch::{
         structure::GraduateInfo,
         util::{create_driver_for_fetch, get_graduates_to_fetch},
     },
     web::{
-        functions::{details::get_details_page, get_profile_details_page},
+        functions::{
+            details::{get_details_page, items::FetchedPosition},
+            get_profile_details_page,
+        },
         util::url::get_profile_url,
     },
 };
@@ -38,6 +44,8 @@ pub async fn fetch_all_graduates(
     )
     .await?;
 
+    let conn = &mut establish_connection();
+
     info!("Gaunama informacija");
     for graduate_chunk in graduates_chunked {
         let graduates_volatile = Arc::new(Mutex::new(Vec::from(graduate_chunk)));
@@ -49,14 +57,37 @@ pub async fn fetch_all_graduates(
                 .map(|driver| fetch_graduate_task(&driver, &graduates_volatile)),
         )
         .await;
+        conn.transaction(|conn| {
+            // Vietoj to, kad crashintu viskas, geriau, kad informuotu apie kiekviena klaida atskirai ir naudotis gerais veiksmais
+            for fetched in fetched_all {
+                match fetched {
+                    Ok(values) => {
+                        info!("Gautas rezultatas: {:?}", values);
+                        diesel::insert_into(graduates::table)
+                            .values(
+                                values
+                                    .iter()
+                                    .map(|value| value.graduate.clone())
+                                    .collect::<Vec<_>>(),
+                            )
+                            .execute(conn)?;
 
-        // Vietoj to, kad crashintu viskas, geriau, kad informuotu apie kiekviena klaida atskirai ir naudotis gerais veiksmais
-        for fetched in fetched_all {
-            match fetched {
-                Ok(values) => info!("Gautas rezultatas: {:?}", values),
-                Err(e) => warn!("Klaida, kai bandyta gauti rezultata: {:?}", e),
+                        diesel::insert_into(positions::table)
+                            .values(
+                                values
+                                    .iter()
+                                    .flat_map(|value| value.positions.clone())
+                                    .collect::<Vec<_>>(),
+                            )
+                            .execute(conn)?;
+                    }
+                    Err(e) => {
+                        warn!("Klaida, kai bandyta gauti rezultata: {:?}", e);
+                    }
+                };
             }
-        }
+            Result::<(), anyhow::Error>::Ok(())
+        })?;
     }
 
     try_join_all(drivers_for_use.iter().map(dispose_driver)).await?;
@@ -72,7 +103,7 @@ async fn dispose_driver<'a>(driver: &'a WebDriver) -> WebDriverResult<()> {
 async fn fetch_graduate_task<'a>(
     driver: &'a WebDriver,
     graduates_volatile: &'a Arc<Mutex<Vec<String>>>,
-) -> Result<Vec<GraduateInfo>, WebDriverError> {
+) -> Result<Vec<GraduateInfo>, anyhow::Error> {
     let mut graduates = Vec::new();
 
     loop {
@@ -96,7 +127,7 @@ async fn fetch_graduate_task<'a>(
 async fn fetch_single_graduate<'a>(
     driver: &'a WebDriver,
     graduate_id: &'a str,
-) -> Result<GraduateInfo, WebDriverError> {
+) -> Result<GraduateInfo, anyhow::Error> {
     driver.goto(get_profile_url(&graduate_id)).await?;
     let title = driver.title().await?;
     let student_name = title.split('|').next().unwrap();
@@ -106,14 +137,14 @@ async fn fetch_single_graduate<'a>(
         full_name: student_name.to_string(),
     };
 
-    let graduate_positions = fetch_graduate_positions(driver, graduate_id).await;
+    let positions = fetch_graduate_positions(driver, graduate_id).await?;
 
-    info!("Postions: {:?}", graduate_positions);
+    info!("Postions: {:?}", positions);
 
     Ok(GraduateInfo {
         graduate,
         courses: vec![],
-        positions: vec![],
+        positions,
     })
 }
 
@@ -130,10 +161,32 @@ async fn fetch_graduate_positions<'a>(
 
     let details_page = get_details_page(driver).await?;
     let details_items = details_page.get_items().await?;
+
     let positions = details_items.iter().map(|item| item.get_positions());
     let positions = try_join_all(positions).await?;
+    let positions = positions
+        .iter()
+        .flat_map(|position| position_view(graduate_id, position))
+        .collect::<Vec<_>>();
 
     info!("Pozicijos: {:?}", positions);
 
-    Ok(vec![])
+    Ok(positions)
+}
+
+fn position_view<'a>(graduate_id: &'a str, position: &FetchedPosition) -> Vec<Position> {
+    position
+        .timeline
+        .iter()
+        .map(|timeline_item| Position {
+            id: 0,
+            graduate_id: graduate_id.to_string(),
+            company_id: position.company_id,
+            company_name: Some(position.company_name.clone()),
+            headline: timeline_item.headline.clone(),
+            start_month: timeline_item.date_range.from.num_days_from_ce(),
+            end_month: timeline_item.date_range.to.map(|to| to.num_days_from_ce()),
+            from_course_id: None,
+        })
+        .collect::<Vec<_>>()
 }

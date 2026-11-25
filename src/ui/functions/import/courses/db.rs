@@ -1,4 +1,4 @@
-use diesel::{Connection, ExpressionMethods, RunQueryDsl, SqliteConnection};
+use diesel::{Connection, RunQueryDsl, SqliteConnection};
 use log::info;
 
 use crate::{
@@ -53,12 +53,7 @@ fn add_courses(
     values: Vec<Course>,
 ) -> Result<usize, diesel::result::Error> {
     diesel::insert_or_ignore_into(courses::table)
-        .values(
-            values
-                .iter()
-                .map(|course| courses::name.eq(&course.name))
-                .collect::<Vec<_>>(),
-        )
+        .values(values)
         //.returning(courses::all_columns)
         .execute(conn)
 }
@@ -68,17 +63,7 @@ pub fn add_known_positions(
     values: Vec<CourseKnownPosition>,
 ) -> Result<usize, diesel::result::Error> {
     diesel::insert_or_ignore_into(course_known_positions::table)
-        .values(
-            values
-                .iter()
-                .map(|position| {
-                    (
-                        course_known_positions::course_id.eq(&position.course_id),
-                        course_known_positions::name.eq(&position.name),
-                    )
-                })
-                .collect::<Vec<_>>(),
-        )
+        .values(values)
         .execute(conn)
 }
 pub fn remove_all() -> Result<usize, diesel::result::Error> {

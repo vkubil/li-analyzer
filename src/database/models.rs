@@ -22,6 +22,7 @@ pub struct Graduate {
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 #[diesel(belongs_to(Graduate))]
 pub struct Position {
+    #[diesel(skip_insertion)]
     pub id: i32,
     pub graduate_id: String,
     pub company_id: Option<i32>,
@@ -38,6 +39,7 @@ pub struct Position {
 #[diesel(belongs_to(Course))]
 #[diesel(belongs_to(Graduate))]
 pub struct GraduateCourse {
+    #[diesel(skip_insertion)]
     pub id: i32,
     pub course_id: i32,
     pub graduate_id: String,
@@ -47,6 +49,7 @@ pub struct GraduateCourse {
 #[diesel(table_name = crate::database::schema::courses)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 pub struct Course {
+    #[diesel(skip_insertion)]
     pub id: i32,
     pub name: String,
 }
