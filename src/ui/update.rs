@@ -68,6 +68,12 @@ pub fn update<'a>(state: &'a mut ApplicationState, message: Message) -> Task<Mes
                 handle_errors!(_value: Message::Toast(ToastType::Success, "Importuoti absolventai".to_string())),
             )
         }
+        Message::RemoveAllGraduates => {
+            handle_sync_info!(functions::import::graduates::db::remove_all(); "Ištrinti visi absolventai");
+        }
+        Message::RemoveGraduate(graduate_id) => {
+            handle_sync_info!(functions::import::graduates::db::remove_specific(&graduate_id); "Ištrintas absolventas");
+        }
         Message::ClearImports(importable) => match importable {
             Importable::Graduates => {
                 handle_sync_info!(functions::import::graduates::db::remove_all_imported(); "Ištrinti importuoti absolventai");

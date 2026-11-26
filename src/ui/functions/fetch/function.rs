@@ -1,6 +1,5 @@
 use std::{iter, sync::Arc};
 
-use chrono::Datelike;
 use diesel::{Connection, RunQueryDsl};
 use futures::{
     future::{join_all, try_join_all},
@@ -184,8 +183,8 @@ fn position_view<'a>(graduate_id: &'a str, position: &FetchedPosition) -> Vec<Po
             company_id: position.company_id,
             company_name: Some(position.company_name.clone()),
             headline: timeline_item.headline.clone(),
-            start_month: timeline_item.date_range.from.num_days_from_ce(),
-            end_month: timeline_item.date_range.to.map(|to| to.num_days_from_ce()),
+            start_month: timeline_item.date_range.from.to_epoch_days(),
+            end_month: timeline_item.date_range.to.map(|to| to.to_epoch_days()),
             from_course_id: None,
         })
         .collect::<Vec<_>>()

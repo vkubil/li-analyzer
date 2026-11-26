@@ -18,6 +18,8 @@ pub enum Importable {
 pub enum Message {
     FetchData,
     Import(Importable),
+    RemoveAllGraduates,
+    RemoveGraduate(String),
     ClearImports(Importable),
     Toast(ToastType, String),
     AddGraduates(Vec<String>),

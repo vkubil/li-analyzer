@@ -9,7 +9,7 @@ pub struct ImportedGraduate {
     pub id: String,
 }
 
-#[derive(Queryable, Selectable, Insertable, AsChangeset, Debug, Clone)]
+#[derive(Queryable, Selectable, Identifiable, Insertable, AsChangeset, Debug, Clone)]
 #[diesel(table_name = crate::database::schema::graduates)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 pub struct Graduate {
@@ -17,7 +17,9 @@ pub struct Graduate {
     pub full_name: String,
 }
 
-#[derive(Queryable, Selectable, Insertable, AsChangeset, Debug, Clone, Associations)]
+#[derive(
+    Queryable, Selectable, Identifiable, Insertable, AsChangeset, Debug, Clone, Associations,
+)]
 #[diesel(table_name = crate::database::schema::positions)]
 #[diesel(check_for_backend(diesel::sqlite::Sqlite))]
 #[diesel(belongs_to(Graduate))]
@@ -52,6 +54,11 @@ pub struct Course {
     #[diesel(skip_insertion)]
     pub id: i32,
     pub name: String,
+}
+
+pub struct GraduateInfo {
+    pub graduate: Graduate,
+    pub positions: Vec<Position>,
 }
 
 impl Hash for Course {
