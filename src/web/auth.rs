@@ -24,6 +24,7 @@ const SIGN_IN_BUTTON_TEXT: &str = "Sign in";
 const CHECKPOINT_URL: &str = "/checkpoint/challenge";
 const FLAGSHIP_URL: &str = "/flagship-web/";
 const PAGE_ID: &str = "root";
+const WORKSPACE_ID: &str = "workspace";
 const CHALLENGE_PAGE_ID: &str = "app__container";
 
 #[derive(thiserror::Error, Debug)]
@@ -78,6 +79,7 @@ pub async fn authenticate_in_driver(
             "Prašoma įvykdyti paskyros patvirtinimą per telefoninę programėlę ar, kad nesate robotas."
         );
         // Kad nereiketu ir cia paspausti enter ar panasiai
+        thread::sleep(Duration::from_secs(30));
         wait_until_element_gone(driver, By::Id(CHALLENGE_PAGE_ID)).await?;
 
         info!("Įvykdytas patvirtinimas");
@@ -116,12 +118,13 @@ pub async fn wait_for_auth(driver: &WebDriver) -> Result<(), anyhow::Error> {
 
     if url.path() != LOGIN_PAGE_ROUTE {
         warn!("Per greitai pasikeitė puslapis: {}", url);
+        thread::sleep(Duration::from_millis(100));
         return Ok(());
     }
 
-    thread::sleep(Duration::from_millis(500));
-    // // Nera kaip kitaip suzinoti, kada puslapis pasikeicia
-    // wait_until_element_gone(driver, By::Id(PAGE_ID)).await?;
+    // Nera kaip kitaip suzinoti, kada puslapis pasikeicia
+    wait_until_element_gone(driver, By::Id(WORKSPACE_ID)).await?;
+    thread::sleep(Duration::from_millis(200));
 
     Ok(())
 }
