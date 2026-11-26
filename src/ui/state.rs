@@ -1,3 +1,5 @@
+use std::fmt::Debug;
+
 use iced::widget::pane_grid::{self};
 
 use crate::ui::functions::import::courses::files::CourseData;
@@ -9,21 +11,31 @@ pub enum ToastType {
 }
 
 #[derive(Debug, Clone)]
-pub enum Importable {
-    Graduates,
-    Courses,
+pub enum DataMessage<T>
+where
+    T: Clone + Debug,
+{
+    Delete(T),
+    DeleteAll,
+}
+
+#[derive(Debug, Clone)]
+pub enum ImportableMessage<T>
+where
+    T: Clone + Debug,
+{
+    Import,
+    Add(Vec<T>),
+    Clear,
 }
 
 #[derive(Debug, Clone)]
 pub enum Message {
     FetchData,
-    Import(Importable),
-    RemoveAllGraduates,
-    RemoveGraduate(String),
-    ClearImports(Importable),
+    Graduate(DataMessage<String>),
+    GraduateImports(ImportableMessage<String>),
+    CourseImports(ImportableMessage<CourseData>),
     Toast(ToastType, String),
-    AddGraduates(Vec<String>),
-    AddCourses(Vec<CourseData>),
     PaneDragged(pane_grid::DragEvent),
     PaneResized(pane_grid::ResizeEvent),
 }
