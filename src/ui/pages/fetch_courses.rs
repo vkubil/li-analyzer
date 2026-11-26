@@ -53,10 +53,14 @@ pub fn view<'a>() -> Result<Element<'a, Message>, anyhow::Error> {
         row![
             button("Importuoti")
                 .style(style::button::neutral::left)
-                .on_press(Message::Import(crate::ui::state::Importable::Courses)),
+                .on_press(Message::CourseImports(
+                    crate::ui::state::ImportableMessage::Import
+                )),
             button("Ištrinti visus")
                 .style(style::button::danger::right)
-                .on_press(Message::ClearImports(crate::ui::state::Importable::Courses)),
+                .on_press(Message::CourseImports(
+                    crate::ui::state::ImportableMessage::Clear
+                )),
         ]
         .align_y(Vertical::Center)
         .spacing(4)

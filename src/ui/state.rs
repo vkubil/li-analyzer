@@ -15,6 +15,7 @@ pub enum DataMessage<T>
 where
     T: Clone + Debug,
 {
+    Export,
     Delete(T),
     DeleteAll,
 }

@@ -30,6 +30,10 @@ pub fn update_importable<'a>(message: ImportableMessage<String>) -> Task<Message
 }
 pub fn update_data<'a>(message: DataMessage<String>) -> Task<Message> {
     match message {
+        DataMessage::Export => Task::perform(
+            functions::export::graduates::all(),
+            handle_errors!(_value: Message::Toast(crate::ui::state::ToastType::Success, "Eksportuoti absolventai".to_string())),
+        ),
         DataMessage::Delete(graduate_id) => handle_sync_info!(
             functions::import::graduates::db::remove_specific(&graduate_id); "Ištrintas absolventas"
         ),

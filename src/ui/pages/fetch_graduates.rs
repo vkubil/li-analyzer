@@ -21,15 +21,17 @@ pub fn view<'a>() -> Result<Element<'a, Message>, anyhow::Error> {
         row![
             button("Importuoti")
                 .style(style::button::neutral::left)
-                .on_press(Message::Import(crate::ui::state::Importable::Graduates)),
+                .on_press(Message::GraduateImports(
+                    crate::ui::state::ImportableMessage::Import
+                )),
             button("Gauti informacija")
                 .style(style::button::neutral::center)
                 .on_press(Message::FetchData)
                 .width(Length::Fill),
             button("Ištrinti importuotus")
                 .style(style::button::danger::right)
-                .on_press(Message::ClearImports(
-                    crate::ui::state::Importable::Graduates
+                .on_press(Message::GraduateImports(
+                    crate::ui::state::ImportableMessage::Clear
                 )),
         ]
         .align_y(Vertical::Center)
