@@ -1,4 +1,5 @@
 use chrono::NaiveDate;
+use const_format::concatcp;
 use iced::{
     Element, Length, Padding,
     alignment::Horizontal,
@@ -6,9 +7,25 @@ use iced::{
 };
 
 use crate::{
-    database::models::Position,
+    database::{
+        enums::{EmploymentType, LocationType, Parsable},
+        models::Position,
+    },
     ui::{state::Message, style},
+    web::functions::util::ITEM_SEPARATOR,
 };
+
+const SEPARATOR: &str = concatcp!(" ", ITEM_SEPARATOR, " ");
+
+macro_rules! add_item {
+    ($items: expr, $position: expr => $property: ident <$type: tt>) => {
+        if let Some(value) = $position.$property.clone()
+            && let Some(value) = $type::from_i32(value)
+        {
+            $items.push(value.to_string());
+        }
+    };
+}
 
 fn position_info_duration(position: &Position) -> String {
     format!(
@@ -27,16 +44,51 @@ fn position_info_duration(position: &Position) -> String {
         }
     )
 }
+fn position_info_location(position: &Position) -> String {
+    let mut items = Vec::with_capacity(2);
+
+    if let Some(location) = position.location.clone() {
+        items.push(location);
+    }
+
+    add_item!(items, position => location_type <LocationType>);
+
+    items.join(SEPARATOR)
+}
+fn position_info_company(position: &Position) -> String {
+    let mut items = Vec::with_capacity(2);
+
+    items.push(position.company_name.clone());
+
+    add_item!(items, position => employment <EmploymentType>);
+
+    items.join(SEPARATOR)
+}
 
 fn info<'a>(position: Position) -> Element<'a, Message> {
     let mut info_items = Vec::<Element<'a, Message>>::with_capacity(4);
 
     info_items.push(text(position.headline.clone()).into());
+
+    info_items.push(
+        text(position_info_company(&position))
+            .style(style::text::dimmed)
+            .into(),
+    );
+
     info_items.push(
         text(position_info_duration(&position))
             .style(style::text::dimmed)
             .into(),
     );
+
+    if position.location.is_some() || position.location_type.is_some() {
+        info_items.push(
+            text(position_info_location(&position))
+                .style(style::text::dimmed)
+                .into(),
+        );
+    }
 
     column(info_items.into_iter())
         .spacing(8)

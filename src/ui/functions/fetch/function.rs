@@ -177,15 +177,27 @@ fn position_view<'a>(graduate_id: &'a str, position: &FetchedPosition) -> Vec<Po
     position
         .timeline
         .iter()
-        .map(|timeline_item| Position {
-            id: 0,
-            graduate_id: graduate_id.to_string(),
-            company_id: position.company_id,
-            company_name: Some(position.company_name.clone()),
-            headline: timeline_item.headline.clone(),
-            start_month: timeline_item.date_range.from.to_epoch_days(),
-            end_month: timeline_item.date_range.to.map(|to| to.to_epoch_days()),
-            from_course_id: None,
+        .map(|timeline_item| {
+            let (location, location_type) = timeline_item.location.clone().map_or_else(
+                || (None, None),
+                |location| (location.location.clone(), location.r#type.clone()),
+            );
+            Position {
+                id: 0,
+                graduate_id: graduate_id.to_string(),
+                company_id: position.company_id,
+                company_name: position.company_name.clone(),
+                headline: timeline_item.headline.clone(),
+                start_month: timeline_item.date_range.from.to_epoch_days(),
+                end_month: timeline_item.date_range.to.map(|to| to.to_epoch_days()),
+                from_course_id: None,
+                location,
+                location_type: location_type.map(|location_type| location_type as i32),
+                employment: timeline_item
+                    .position_type
+                    .clone()
+                    .map(|value| value as i32),
+            }
         })
         .collect::<Vec<_>>()
 }

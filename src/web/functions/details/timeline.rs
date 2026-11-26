@@ -2,7 +2,7 @@ use log::info;
 use thirtyfour::{By, WebElement, error::WebDriverError, extensions::query::ElementQueryable};
 
 use crate::{
-    database::enums::{Parsable, PositionType},
+    database::enums::{EmploymentType, Parsable},
     web::functions::details::{
         error::DetailsError,
         info::{DateRange, Location},
@@ -29,7 +29,7 @@ impl TimelineElement {
         let headline = headline_lines.next().unwrap().to_string();
 
         let second_value = headline_lines.next().unwrap();
-        let position_type = PositionType::from_str(second_value);
+        let position_type = EmploymentType::from_str(second_value);
 
         let date_range = DateRange::from_text(if position_type.is_some() {
             headline_lines.next().unwrap()
@@ -50,7 +50,7 @@ impl TimelineElement {
     }
     pub async fn with_context(
         &self,
-        position: Option<PositionType>,
+        position: Option<EmploymentType>,
         existing: &Location,
     ) -> Result<TimelineItem, DetailsError> {
         let headline = self.get_headline().await?;
@@ -75,12 +75,12 @@ pub struct TimelineItem {
     pub headline: String,
     pub date_range: DateRange,
     pub location: Option<Location>,
-    pub position_type: Option<PositionType>,
+    pub position_type: Option<EmploymentType>,
 }
 impl TimelineItem {
     pub async fn with_context(
         element: WebElement,
-        position: Option<PositionType>,
+        position: Option<EmploymentType>,
         existing: &Location,
     ) -> Result<Self, DetailsError> {
         let element = TimelineElement { element };
@@ -95,7 +95,7 @@ mod tests {
     use chrono::NaiveDate;
 
     use crate::{
-        database::enums::{LocationType, PositionType},
+        database::enums::{EmploymentType, LocationType},
         web::functions::{
             details::{
                 info::{DateRange, Location},
@@ -115,7 +115,7 @@ mod tests {
             .unwrap(),
             TimelineItem {
                 headline: "Pavyzdys abc".to_string(),
-                position_type: Some(PositionType::PartTime),
+                position_type: Some(EmploymentType::PartTime),
                 location: Some(Location { r#type: Some(LocationType::Hybrid), location: Some("Vilnius, Lithuania".to_string()) }),
                 date_range: DateRange {
                     from: NaiveDate::from_str("2025-06-01").unwrap(),
@@ -185,7 +185,7 @@ mod tests {
             .unwrap(),
             TimelineItem {
                 headline: "Pavyzdys abc".to_string(),
-                position_type: Some(PositionType::Internship),
+                position_type: Some(EmploymentType::Internship),
                 location: None,
                 date_range: DateRange {
                     from: NaiveDate::from_str("2025-06-01").unwrap(),

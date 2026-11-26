@@ -4,7 +4,7 @@ use futures::future::try_join_all;
 use thirtyfour::{By, WebElement, error::WebDriverError, extensions::query::ElementQueryable};
 
 use crate::{
-    database::enums::{Parsable, PositionType},
+    database::enums::{Parsable, EmploymentType},
     web::{
         URL,
         functions::{
@@ -42,7 +42,7 @@ impl DetailsItem {
     ) -> Result<FetchedPosition, DetailsError> {
         let company_name = headline_lines.next().unwrap().to_string();
         let mut secondary_info = extract_separated_items(headline_lines.next().unwrap());
-        let position_type = PositionType::from_str(secondary_info.next().unwrap());
+        let position_type = EmploymentType::from_str(secondary_info.next().unwrap());
         let location = headline_lines
             .next()
             .map(|location| Location::from_text(location))
@@ -81,7 +81,7 @@ impl DetailsItem {
         let company_name = secondary_info.next().unwrap().to_string();
         let position_type = secondary_info
             .next()
-            .map(|info| PositionType::from_str(info))
+            .map(|info| EmploymentType::from_str(info))
             .flatten();
 
         let datetime = DateRange::from_text(headline_lines.next().unwrap())?;

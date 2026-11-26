@@ -28,11 +28,14 @@ pub struct Position {
     pub id: i32,
     pub graduate_id: String,
     pub company_id: Option<i32>,
-    pub company_name: Option<String>,
     pub headline: String,
     pub start_month: i32,
     pub end_month: Option<i32>,
     pub from_course_id: Option<i32>,
+    pub company_name: String,
+    pub location: Option<String>,
+    pub employment: Option<i32>,
+    pub location_type: Option<i32>,
 }
 
 #[derive(Queryable, Selectable, Insertable, AsChangeset, Debug, Clone, Associations)]
